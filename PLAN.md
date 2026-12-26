@@ -10,8 +10,12 @@ continue-implementation
 
 ### continue-implementation — Continue implementation and resolve known failures
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Run checks, fix failures, and implement the next planned feature
+
+Implementation: `src/api/tensor_routes.py: Added POST /api/tensors/{name}/scale endpoint`, `src/main.py: No changes needed (already includes router)`
+
+Tests: `tests/test_tensor_routes.py: Added 3 new tests for scale endpoint`
 
