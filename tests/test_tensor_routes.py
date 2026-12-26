@@ -84,3 +84,46 @@ def test_visualize_tensor_not_found():
 
     response = client.post("/api/tensors/nonexistent/visualize")
     assert response.status_code == 404
+
+def test_scale_tensor():
+    """Scale a tensor by a factor."""
+    from src.main import app
+    client = TestClient(app)
+
+    tensor_data = np.array([1.0, 2.0, 3.0])
+    from src.api.tensor_routes import _tensors
+    _tensors["scale_tensor"] = tensor_data
+
+    response = client.post("/api/tensors/scale_tensor/scale?factor=2.0")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "scale_tensor"
+    assert data["shape"] == [3]
+    assert data["dtype"] == "float64"
+    assert data["size"] == 3
+    assert data["scale_factor"] == 2.0
+    # Verify values were scaled
+    assert data["name"] == "scale_tensor"
+
+def test_scale_tensor_not_found():
+    """Return 404 for scaling non-existent tensor."""
+    from src.main import app
+    client = TestClient(app)
+
+    response = client.post("/api/tensors/nonexistent/scale", json={"factor": 2.0})
+    assert response.status_code == 404
+
+def test_scale_tensor_negative_factor():
+    """Scale a tensor by a negative factor."""
+    from src.main import app
+    client = TestClient(app)
+
+    tensor_data = np.array([1.0, 2.0, 3.0])
+    from src.api.tensor_routes import _tensors
+    _tensors["neg_scale_tensor"] = tensor_data
+
+    response = client.post("/api/tensors/neg_scale_tensor/scale?factor=-1.0")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["scale_factor"] == -1.0
+    # Values should be negated

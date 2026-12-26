@@ -1,6 +1,6 @@
 """Tensor inspection routes for tensor-console-145."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 import numpy as np
 
 router = APIRouter(prefix="/api/tensors", tags=["tensors"])
@@ -68,3 +68,18 @@ async def visualize_tensor(name: str):
     image_base64 = base64.b64encode(buf.read()).decode("utf-8")
 
     return {"name": name, "visualization": image_base64, "format": "png"}
+
+@router.post("/{name}/scale")
+async def scale_tensor(name: str, factor: float = Query(default=1.0)):
+    """Scale a tensor by a scalar factor."""
+    if name not in _tensors:
+        raise HTTPException(status_code=404, detail=f"Tensor '{name}' not found")
+    tensor = _tensors[name]
+    _tensors[name] = tensor * factor
+    return {
+        "name": name,
+        "shape": _tensors[name].shape,
+        "dtype": str(_tensors[name].dtype),
+        "size": _tensors[name].size,
+        "scale_factor": factor,
+    }
