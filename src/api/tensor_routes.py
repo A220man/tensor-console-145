@@ -78,7 +78,7 @@ async def scale_tensor(name: str, factor: float = Query(default=1.0)):
     _tensors[name] = tensor * factor
     return {
         "name": name,
-        "shape": _tensors[name].shape,
+        "shape": list(_tensors[name].shape),
         "dtype": str(_tensors[name].dtype),
         "size": _tensors[name].size,
         "scale_factor": factor,
